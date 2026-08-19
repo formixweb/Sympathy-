@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Here — A calm AI space to think out loud</title>
+<meta name="description" content="Here is a calm AI conversation space. Not therapy, not a person — a quiet place to think things through.">
+<meta name="theme-color" content="#F7F4EF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   0. TOKENS & RESET
+   ========================================================================== */
+:root{
+  --canvas:        #F7F4EF;
+  --canvas-raised: #FFFFFE;
+  --ink:           #2B2A28;
+  --ink-muted:     #6B6862;
+  --ink-faint:     #A8A49C;
+
+  --accent:        #7C8B6F;
+  --accent-deep:   #5B6852;
+  --accent-soft:   #E4E9DD;
+
+  --companion-bg:  #EDE6DA;
+  --user-bg:       #2B2A28;
+  --user-text:     #F7F4EF;
+
+  --line:          #E3DED4;
+  --focus-ring:    #7C8B6F;
+  --error:         #B5624B;
+  --error-soft:    #F3E4DE;
+
+  --display: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; background:var(--canvas); color:var(--ink);
+  font-family:var(--sans); line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+img,svg{ display:block; max-width:100%; }
+button,input,textarea,select{ font-family:inherit; }
+a{ color:inherit; }
+h1,h2,h3,p,ul{ margin:0; }
+ul{ list-style:none; padding:0; }
+button{ cursor:pointer; }
+
+:focus-visible{ outline:2.5px solid var(--focus-ring); outline-offset:3px; border-radius:4px; }
+
+.skip-link{
+  position:absolute; left:12px; top:-60px; background:var(--ink); color:var(--canvas);
+  padding:10px 18px; border-radius:8px; z-index:2000; transition:top .2s var(--ease); font-size:14px;
+}
+.skip-link:focus{ top:12px; }
+
+.eyebrow{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--ink-muted); }
+.wrap{ max-width:1120px; margin:0 auto; padding:0 24px; }
+@media(min-width:900px){ .wrap{ padding:0 40px; } }
+
+.view{ display:none; }
+.view.active{ display:block; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+
+/* ==========================================================================
+   1. GLOBAL SITE HEADER (hidden inside chat view)
+   ========================================================================== */
+.site-header{
+  position:sticky; top:0; z-index:400;
+  padding-top:var(--safe-top);
+  background:transparent; border-bottom:1px solid transparent;
+  transition:background .35s var(--ease), border-color .35s var(--ease);
+}
+.site-header.scrolled{ background:rgba(247,244,239,.9); backdrop-filter:blur(10px); border-color:var(--line); }
+.nav-inner{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  height:64px; max-width:1120px; margin:0 auto; padding:0 24px;
+}
+@media(min-width:900px){ .nav-inner{ padding:0 40px; } }
+.wordmark{ font-family:var(--display); font-size:20px; font-weight:500; letter-spacing:.01em; text-decoration:none; }
+.nav-links{ display:none; align-items:center; gap:28px; }
+.nav-links a{ font-size:14px; font-weight:500; text-decoration:none; position:relative; padding:4px 0; }
+.nav-links a::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--ink); transform:scaleX(0); transition:transform .3s var(--ease); }
+.nav-links a:hover::after{ transform:scaleX(1); }
+@media(min-width:760px){ .nav-links{ display:flex; } }
+
+.nav-right{ display:flex; align-items:center; gap:12px; }
+.lang-select{
+  border:1px solid var(--line); background:var(--canvas-raised); color:var(--ink);
+  font-size:12.5px; padding:8px 10px; border-radius:100px; min-height:38px;
+}
+.btn{
+  font-size:13.5px; font-weight:600; padding:11px 20px; border-radius:100px; border:1px solid var(--ink);
+  background:none; display:inline-flex; align-items:center; gap:8px; transition:background .25s var(--ease), color .25s var(--ease), transform .15s var(--ease);
+  min-height:44px; text-decoration:none; white-space:nowrap;
+}
+.btn:active{ transform:scale(.97); }
+.btn-solid{ background:var(--ink); color:var(--canvas); }
+.btn-solid:hover{ background:var(--accent-deep); border-color:var(--accent-deep); }
+.btn-accent{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn-accent:hover{ background:var(--accent-deep); border-color:var(--accent-deep); }
+.btn-ghost{ background:none; color:var(--ink); }
+.btn-ghost:hover{ background:var(--ink); color:var(--canvas); }
+.btn-sm{ padding:8px 16px; font-size:12.5px; min-height:38px; }
+
+/* ==========================================================================
+   2. HERO
+   ========================================================================== */
+.hero{
+  position:relative; min-height:80vh; display:flex; align-items:center; overflow:hidden;
+  padding:60px 0 80px;
+}
+.hero-bg{ position:absolute; inset:0; z-index:0; overflow:hidden; }
+.blob{
+  position:absolute; border-radius:50%; filter:blur(60px); opacity:.55;
+  animation:drift 26s ease-in-out infinite;
+}
+.blob1{ width:520px; height:520px; background:var(--accent-soft); top:-160px; right:-120px; animation-delay:0s; }
+.blob2{ width:380px; height:380px; background:#EFE0C9; bottom:-140px; left:-100px; animation-delay:-9s; }
+.blob3{ width:300px; height:300px; background:var(--companion-bg); top:30%; left:40%; animation-delay:-16s; }
+@keyframes drift{
+  0%,100%{ transform:translate(0,0) scale(1); }
+  50%{ transform:translate(30px,-24px) scale(1.06); }
+}
+.hero-inner{ position:relative; z-index:1; max-width:640px; }
+.hero h1{
+  font-family:var(--display); font-weight:500; font-size:clamp(34px,6.4vw,58px);
+  line-height:1.08; letter-spacing:-.01em; margin-bottom:20px;
+}
+.hero p.sub{ font-size:17px; color:var(--ink-muted); max-width:46ch; margin-bottom:32px; }
+.hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; }
+
+/* ==========================================================================
+   3. GENERIC SECTIONS
+   ========================================================================== */
+.section{ padding:88px 0; }
+.section.tight{ padding:64px 0; }
+.section h2{ font-family:var(--display); font-weight:500; font-size:clamp(26px,3.6vw,38px); margin-bottom:16px; }
+.section-head{ max-width:560px; margin-bottom:44px; }
+
+.steps{ display:grid; gap:34px; }
+@media(min-width:760px){ .steps{ grid-template-columns:repeat(3,1fr); gap:40px; } }
+.step .step-num{ font-family:var(--display); font-size:14px; color:var(--accent-deep); margin-bottom:10px; font-weight:600; }
+.step p{ font-size:16px; }
+
+.panel{
+  background:var(--canvas-raised); border:1px solid var(--line); border-radius:20px;
+  padding:36px;
+}
+.trust-grid{ display:grid; gap:28px; }
+@media(min-width:820px){ .trust-grid{ grid-template-columns:1.1fr .9fr; align-items:center; gap:48px; } }
+.trust-grid p{ color:var(--ink-muted); font-size:15px; margin-bottom:18px; }
+
+.isare-grid{ display:grid; gap:20px; }
+@media(min-width:760px){ .isare-grid{ grid-template-columns:1fr 1fr; } }
+.isare-card{ padding:28px; border-radius:18px; border:1px solid var(--line); background:var(--canvas-raised); }
+.isare-card h3{ font-family:var(--display); font-weight:500; font-size:17px; margin-bottom:14px; }
+.isare-card ul li{ font-size:14.5px; color:var(--ink-muted); padding:6px 0; position:relative; padding-left:20px; }
+.isare-card ul li::before{ content:'—'; position:absolute; left:0; color:var(--accent-deep); }
+
+.closing{ text-align:center; padding:96px 0; }
+.closing h2{ max-width:20ch; margin:0 auto 26px; }
+
+/* ==========================================================================
+   4. FOOTER
+   ========================================================================== */
+.site-footer{ border-top:1px solid var(--line); padding:40px 0 calc(40px + var(--safe-bottom)); }
+.footer-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+.footer-links{ display:flex; gap:22px; flex-wrap:wrap; }
+.footer-links a{ font-size:13px; color:var(--ink-muted); text-decoration:none; }
+.footer-links a:hover{ color:var(--ink); text-decoration:underline; }
+.footer-note{ font-size:12px; color:var(--ink-faint); }
+
+/* ==========================================================================
+   5. STATIC PAGES (about / privacy / safety)
+   ========================================================================== */
+.doc-page{ padding:120px 0 90px; }
+.doc-page .wrap{ max-width:720px; }
+.doc-page h1{ font-family:var(--display); font-weight:500; font-size:clamp(28px,4vw,42px); margin-bottom:26px; }
+.doc-page h2{ font-family:var(--display); font-weight:500; font-size:20px; margin:36px 0 12px; }
+.doc-page p{ font-size:15.5px; color:var(--ink-muted); margin-bottom:14px; }
+.doc-page .tag{
+  display:inline-block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700;
+  padding:5px 12px; border-radius:100px; margin-bottom:8px;
+}
+.tag-current{ background:var(--accent-soft); color:var(--accent-deep); }
+.tag-future{ background:#EFE9DE; color:var(--ink-muted); }
+.safety-note{
+  background:var(--error-soft); border:1px solid #E3C7BB; border-radius:16px; padding:22px 24px; margin:26px 0;
+}
+.safety-note p{ color:var(--ink); margin-bottom:0; }
+
+/* ==========================================================================
+   6. CHAT VIEW
+   ========================================================================== */
+#view-chat{ height:100dvh; height:100vh; display:flex; flex-direction:column; background:var(--canvas); }
+#view-chat.active{ display:flex; }
+
+.chat-topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:calc(14px + var(--safe-top)) 18px 14px;
+  border-bottom:1px solid var(--line); background:var(--canvas-raised);
+  flex-shrink:0;
+}
+.chat-topbar-left{ display:flex; align-items:center; gap:12px; }
+.chat-brand{ font-family:var(--display); font-size:17px; font-weight:500; }
+.private-pill{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--accent-deep);
+  background:var(--accent-soft); padding:5px 11px; border-radius:100px; font-weight:600; border:none;
+}
+.private-pill .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent-deep); }
+.chat-topbar-right{ display:flex; align-items:center; gap:8px; }
+.icon-btn{
+  background:none; border:none; padding:9px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  min-width:40px; min-height:40px; color:var(--ink-muted);
+}
+.icon-btn:hover{ background:var(--accent-soft); color:var(--ink); }
+.icon-btn svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.6; }
+
+.chat-scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.chat-inner{ max-width:680px; margin:0 auto; padding:26px 18px 20px; display:flex; flex-direction:column; gap:16px; }
+
+.welcome{ text-align:center; padding:34px 10px 8px; }
+.welcome h2{ font-family:var(--display); font-weight:500; font-size:24px; margin-bottom:8px; }
+.welcome p{ color:var(--ink-muted); font-size:14.5px; }
+.suggestions{ display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:22px; }
+.chip{
+  border:1px solid var(--line); background:var(--canvas-raised); border-radius:100px;
+  padding:10px 16px; font-size:13.5px; color:var(--ink); min-height:40px;
+  transition:background .2s var(--ease), border-color .2s var(--ease);
+}
+.chip:hover{ background:var(--accent-soft); border-color:var(--accent); }
+
+.msg-row{ display:flex; opacity:0; transform:translateY(8px); animation:msgIn .4s var(--ease) forwards; }
+@keyframes msgIn{ to{ opacity:1; transform:translateY(0); } }
+.msg-row.ai{ justify-content:flex-start; }
+.msg-row.user{ justify-content:flex-end; }
+.bubble{
+  max-width:78%; padding:14px 18px; font-size:16.5px; line-height:1.6; word-wrap:break-word; white-space:pre-wrap;
+}
+.msg-row.ai .bubble{ background:var(--companion-bg); color:var(--ink); border-radius:18px 18px 18px 6px; }
+.msg-row.user .bubble{ background:var(--user-bg); color:var(--user-text); border-radius:18px 18px 6px 18px; }
+
+.typing-row{ display:flex; align-items:center; gap:8px; padding:2px 4px; }
+.typing-label{ font-size:12.5px; color:var(--ink-faint); }
+.typing-dots{ display:flex; gap:4px; }
+.typing-dots span{ width:5px; height:5px; border-radius:50%; background:var(--ink-faint); animation:tPulse 1.4s ease-in-out infinite; }
+.typing-dots span:nth-child(2){ animation-delay:.2s; }
+.typing-dots span:nth-child(3){ animation-delay:.4s; }
+@keyframes tPulse{ 0%,60%,100%{ opacity:.25; } 30%{ opacity:1; } }
+
+.quick-actions{ display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 4px 4px; }
+.quick-actions button{
+  border:1px solid var(--line); background:none; border-radius:100px; padding:7px 14px; font-size:12.5px;
+  color:var(--ink-muted); min-height:34px;
+}
+.quick-actions button:hover{ background:var(--accent-soft); color:var(--ink); border-color:var(--accent); }
+
+.safety-banner{
+  background:var(--error-soft); border:1px solid #E3C7BB; border-radius:16px; padding:18px 20px; font-size:14.5px;
+  line-height:1.65; margin:4px 0;
+}
+.safety-banner strong{ display:block; margin-bottom:6px; font-family:var(--display); font-size:15.5px; font-weight:600; }
+.safety-banner ul{ margin-top:10px; }
+.safety-banner li{ padding:3px 0 3px 16px; position:relative; font-size:13.5px; color:var(--ink); }
+.safety-banner li::before{ content:'—'; position:absolute; left:0; }
+
+.error-row{ display:flex; align-items:center; gap:12px; font-size:13.5px; color:var(--error); padding:6px 4px; }
+.error-row button{ border:1px solid var(--error); background:none; color:var(--error); border-radius:100px; padding:6px 14px; font-size:12.5px; }
+
+.chat-input-area{
+  flex-shrink:0; border-top:1px solid var(--line); background:var(--canvas-raised);
+  padding:12px 18px calc(14px + var(--safe-bottom));
+}
+.chat-input-inner{ max-width:680px; margin:0 auto; }
+.input-row{
+  display:flex; align-items:flex-end; gap:10px; border:1px solid var(--line); border-radius:22px;
+  background:var(--canvas); padding:8px 8px 8px 18px;
+}
+.input-row:focus-within{ border-color:var(--accent); }
+#chatInput{
+  flex:1; border:none; background:none; resize:none; outline:none; font-size:16px; color:var(--ink);
+  max-height:140px; padding:8px 0; line-height:1.5; font-family:var(--sans);
+}
+#chatInput::placeholder{ color:var(--ink-faint); }
+.send-btn{
+  width:42px; height:42px; border-radius:50%; border:none; background:var(--ink-faint); color:#fff;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .2s var(--ease), transform .15s var(--ease);
+}
+.send-btn.ready{ background:var(--accent); }
+.send-btn.ready:hover{ background:var(--accent-deep); }
+.send-btn:disabled{ cursor:not-allowed; }
+.send-btn svg{ width:17px; height:17px; }
+.input-meta{ display:flex; justify-content:space-between; padding:6px 6px 0; font-size:11px; color:var(--ink-faint); }
+
+/* ==========================================================================
+   7. MODALS
+   ========================================================================== */
+.modal-scrim{
+  position:fixed; inset:0; background:rgba(43,42,40,.4); z-index:900;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  opacity:0; visibility:hidden; transition:opacity .25s var(--ease), visibility .25s var(--ease);
+}
+.modal-scrim.open{ opacity:1; visibility:visible; }
+.modal-box{
+  background:var(--canvas-raised); border-radius:20px; padding:30px; max-width:380px; width:100%;
+  transform:translateY(10px) scale(.98); transition:transform .25s var(--ease);
+}
+.modal-scrim.open .modal-box{ transform:translateY(0) scale(1); }
+.modal-box h3{ font-family:var(--display); font-size:19px; font-weight:500; margin-bottom:10px; }
+.modal-box p{ font-size:14px; color:var(--ink-muted); margin-bottom:22px; line-height:1.6; }
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+
+/* ==========================================================================
+   8. RESPONSIVE TWEAKS
+   ========================================================================== */
+@media(max-width:480px){
+  .hero{ padding:40px 0 60px; }
+  .bubble{ max-width:86%; }
+  .footer-inner{ flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#mainContent">Skip to content</a>
+
+<!-- ============================================================
+     GLOBAL SITE HEADER
+============================================================ -->
+<header class="site-header" id="siteHeader">
+  <div class="nav-inner">
+    <a href="#home" class="wordmark" data-route="home">Here</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#home-how" data-i18n="nav_how">How it works</a>
+      <a href="#home-privacy" data-i18n="nav_privacy">Privacy</a>
+    </nav>
+    <div class="nav-right">
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ur">اردو</option>
+        <option value="ur-roman">Roman Urdu</option>
+      </select>
+      <a href="#chat" class="btn btn-solid btn-sm" data-i18n="nav_cta">Start a conversation</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     VIEW: HOME
+============================================================ -->
+<main id="mainContent">
+<section id="view-home" class="view active">
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+      <div class="blob blob3"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <h1 data-i18n="hero_headline">Someone to think out loud with.</h1>
+      <p class="sub" data-i18n="hero_sub">A calm AI space to talk things through, without judgment. It's an AI — not a person, not a therapist.</p>
+      <div class="hero-ctas">
+        <a href="#chat" class="btn btn-accent" data-i18n="hero_cta">Start a conversation</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="home-how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="how_eyebrow">How it works</span>
+        <h2 data-i18n="how_title">Three simple steps.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><p data-i18n="how_1">Say what's on your mind.</p></div>
+        <div class="step"><div class="step-num">02</div><p data-i18n="how_2">It listens and responds thoughtfully.</p></div>
+        <div class="step"><div class="step-num">03</div><p data-i18n="how_3">You decide where the conversation goes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" id="home-privacy">
+    <div class="wrap">
+      <div class="panel trust-grid">
+        <div>
+          <span class="eyebrow" data-i18n="trust_eyebrow">Privacy</span>
+          <h2 data-i18n="trust_title">Your conversation should stay under your control.</h2>
+          <p data-i18n="trust_body">This prototype is built to avoid storing anything it doesn't need to. Conversations live in your current session and can be cleared at any time. Read exactly how this works — including what changes in a future production version.</p>
+          <a href="#privacy" class="btn btn-ghost btn-sm" data-i18n="trust_link">Read the privacy page</a>
+        </div>
+        <div>
+          <span class="eyebrow" data-i18n="private_pill_label">In every conversation</span>
+          <div style="margin-top:10px;" class="private-pill"><span class="dot"></span><span data-i18n="private_pill">Private session</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="isare_eyebrow">Set expectations</span>
+        <h2 data-i18n="isare_title">What this is — and isn't.</h2>
+      </div>
+      <div class="isare-grid">
+        <div class="isare-card">
+          <h3 data-i18n="is_title">This is</h3>
+          <ul>
+            <li data-i18n="is_1">A place to think out loud</li>
+            <li data-i18n="is_2">An AI conversation partner</li>
+            <li data-i18n="is_3">Supportive and non-judgmental</li>
+            <li data-i18n="is_4">Useful for everyday difficult situations</li>
+          </ul>
+        </div>
+        <div class="isare-card">
+          <h3 data-i18n="isnot_title">This is not</h3>
+          <ul>
+            <li data-i18n="isnot_1">Therapy or medical care</li>
+            <li data-i18n="isnot_2">A diagnosis tool</li>
+            <li data-i18n="isnot_3">An emergency response service</li>
+            <li data-i18n="isnot_4">A human being</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2 data-i18n="closing_title">Whenever you're ready, it's here.</h2>
+      <a href="#chat" class="btn btn-accent" data-i18n="hero_cta">Start a conversation</a>
+    </div>
+  </section>
+
+</section>
+
+<!-- ============================================================
+     VIEW: ABOUT
+============================================================ -->
+<section id="view-about" class="view doc-page">
+  <div class="wrap">
+    <h1 data-i18n="about_h1">About</h1>
+    <p data-i18n="about_p1">Here exists because sometimes you just need somewhere calm to say a thing out loud before you know what you think about it. Not everything difficult needs a diagnosis or a five-step plan — sometimes it just needs space.</p>
+    <h2 data-i18n="about_h2">What it does</h2>
+    <p data-i18n="about_p2">It listens, reflects back what you've said so you know you've been heard, and helps you think through practical next steps if and when you want them.</p>
+    <h2 data-i18n="about_h3">What it doesn't do</h2>
+    <p data-i18n="about_p3">It isn't a person, a therapist, or an emergency service. It doesn't diagnose, prescribe, or claim to feel anything itself. It's an AI assistant designed to be honest about exactly what it is.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     VIEW: PRIVACY
+============================================================ -->
+<section id="view-privacy" class="view doc-page">
+  <div class="wrap">
+    <h1 data-i18n="privacy_h1">Privacy</h1>
+    <p data-i18n="privacy_intro">Plain language, no legal maze. This page explains exactly what happens with your conversation today, and what's planned for the future.</p>
+
+    <span class="tag tag-current" data-i18n="tag_current">Current prototype</span>
+    <p data-i18n="privacy_current_1">Messages exist only in this browser session. Nothing is sent to a server in this demo — the AI responses you see are generated locally by a mock engine.</p>
+    <p data-i18n="privacy_current_2">Only your language preference is saved between visits, using your browser's local storage. Conversation content is never saved that way.</p>
+    <p data-i18n="privacy_current_3">Use "Clear conversation" at any time to remove everything from the current session immediately.</p>
+
+    <span class="tag tag-future" data-i18n="tag_future">Future production system</span>
+    <p data-i18n="privacy_future_1">A production version would send messages to a secure backend so a real AI model can respond. That backend would be designed to minimize storage of conversation content, apply a safety-review layer before responses are shown, and give you clear control to export or delete your data.</p>
+    <p data-i18n="privacy_future_2">We won't claim "100% confidential" unless the architecture genuinely guarantees it. Any production privacy policy will be reviewed by qualified counsel before public launch.</p>
+    <p style="font-size:12px;color:var(--ink-faint)">// TODO: legal review required before production launch</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     VIEW: SAFETY
+============================================================ -->
+<section id="view-safety" class="view doc-page">
+  <div class="wrap">
+    <h1 data-i18n="safety_h1">Safety</h1>
+    <p data-i18n="safety_p1">This is an AI conversation tool. It is not equipped to respond to emergencies, and it is not a substitute for professional care.</p>
+
+    <div class="safety-note">
+      <p data-i18n="safety_note">If you or someone else is in immediate danger, please contact your local emergency services right away, or reach out to a trusted person near you.</p>
+    </div>
+
+    <h2 data-i18n="safety_h2">If things feel heavier than usual</h2>
+    <p data-i18n="safety_p2">Reach out to someone you trust — a friend, family member, or a qualified professional. Many regions have free, confidential crisis helplines you can search for locally; this product will point you toward seeking that kind of real-world support rather than trying to replace it.</p>
+
+    <h2 data-i18n="safety_h3">How the AI is designed to respond</h2>
+    <p data-i18n="safety_p3">The system is built to recognize when a conversation may involve serious distress and to respond calmly — without shame, without pretending to be a crisis service, and without ever implying that a chat here is enough on its own.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     VIEW: CHAT (own top bar + input, no global footer)
+============================================================ -->
+<section id="view-chat" class="view">
+  <div class="chat-topbar">
+    <div class="chat-topbar-left">
+      <a href="#home" class="chat-brand" style="text-decoration:none;" data-route="home">Here</a>
+      <button class="private-pill" id="privacyInfoBtn" type="button">
+        <span class="dot"></span><span data-i18n="private_pill">Private session</span>
+      </button>
+    </div>
+    <div class="chat-topbar-right">
+      <button class="icon-btn" id="clearChatBtn" data-i18n-aria="clear_chat_aria" aria-label="Clear conversation">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      </button>
+      <a href="#home" class="icon-btn" aria-label="Close conversation" data-route="home">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="chat-scroll" id="chatScroll">
+    <div class="chat-inner" id="chatInner" aria-live="polite">
+      <div class="welcome" id="welcomeBlock">
+        <h2 data-i18n="welcome_title">Take your time.</h2>
+        <p data-i18n="welcome_sub">What's on your mind?</p>
+        <div class="suggestions" id="suggestionChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-inner">
+      <div class="input-row">
+        <textarea id="chatInput" rows="1" maxlength="2000" data-i18n-placeholder="input_placeholder" placeholder="What's on your mind?" aria-label="Message"></textarea>
+        <button class="send-btn" id="sendBtn" disabled aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <span id="charCount">0 / 2000</span>
+        <span data-i18n="input_hint">Enter to send · Shift+Enter for a new line</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GLOBAL FOOTER (hidden while in chat)
+============================================================ -->
+<footer class="site-footer" id="siteFooter">
+  <div class="wrap footer-inner">
+    <span class="wordmark" style="font-size:15px;">Here</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#about" data-i18n="footer_about">About</a>
+      <a href="#privacy" data-i18n="footer_privacy">Privacy</a>
+      <a href="#safety" data-i18n="footer_safety">Safety</a>
+    </nav>
+    <span class="footer-note" data-i18n="footer_note">Here is an AI assistant, not a person or medical service.</span>
+  </div>
+</footer>
+
+<!-- ============================================================
+     MODAL: CLEAR CHAT CONFIRM
+============================================================ -->
+<div class="modal-scrim" id="clearModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <h3 id="clearModalTitle" data-i18n="clear_title">Clear this conversation?</h3>
+    <p data-i18n="clear_body">This removes every message in the current session. It can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="clearCancelBtn" data-i18n="clear_cancel">Cancel</button>
+      <button class="btn btn-solid btn-sm" id="clearConfirmBtn" style="background:var(--error);border-color:var(--error);" data-i18n="clear_confirm">Clear conversation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: PRIVATE SESSION INFO
+============================================================ -->
+<div class="modal-scrim" id="privacyModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <h3 id="privacyModalTitle" data-i18n="private_modal_title">What "private session" means here</h3>
+    <p data-i18n="private_modal_body">In this prototype, your conversation lives only in this browser tab and is never sent anywhere. It disappears when you clear it or close the tab. A production version would explain its real data handling here.</p>
+    <div class="modal-actions">
+      <a href="#privacy" class="btn btn-ghost btn-sm" id="privacyModalLink" data-i18n="private_modal_link">Read full privacy page</a>
+      <button class="btn btn-solid btn-sm" id="privacyModalClose" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   HERE — Frontend MVP
+   Single-file SPA. Vanilla JS. No build step.
+
+   AI ARCHITECTURE NOTE:
+   AI_MODE = "mock"  -> responses generated locally (this file), for GitHub
+                        Pages demo purposes only. No network calls are made.
+   AI_MODE = "api"   -> (future) sendMessageToAI() would POST to a secure
+                        backend endpoint, e.g. `/api/chat`, which performs:
+                          browser -> backend -> safety preprocessing ->
+                          AI provider -> safety/output validation -> browser
+                        The AI provider's API key must NEVER live in this
+                        file or any client-side code.
+   ============================================================================ */
+'use strict';
+
+const AI_MODE = "mock"; // "mock" | "api" — see note above
+
+/* ============================================================
+   1. I18N
+   ============================================================ */
+const I18N = {
+  en: {
+    nav_how: "How it works", nav_privacy: "Privacy", nav_cta: "Start a conversation",
+    hero_headline: "Someone to think out loud with.",
+    hero_sub: "A calm AI space to talk things through, without judgment. It's an AI — not a person, not a therapist.",
+    hero_cta: "Start a conversation",
+    how_eyebrow: "How it works", how_title: "Three simple steps.",
+    how_1: "Say what's on your mind.", how_2: "It listens and responds thoughtfully.", how_3: "You decide where the conversation goes.",
+    trust_eyebrow: "Privacy", trust_title: "Your conversation should stay under your control.",
+    trust_body: "This prototype is built to avoid storing anything it doesn't need to. Conversations live in your current session and can be cleared at any time. Read exactly how this works — including what changes in a future production version.",
+    trust_link: "Read the privacy page",
+    private_pill_label: "In every conversation", private_pill: "Private session",
+    isare_eyebrow: "Set expectations", isare_title: "What this is — and isn't.",
+    is_title: "This is", is_1: "A place to think out loud", is_2: "An AI conversation partner", is_3: "Supportive and non-judgmental", is_4: "Useful for everyday difficult situations",
+    isnot_title: "This is not", isnot_1: "Therapy or medical care", isnot_2: "A diagnosis tool", isnot_3: "An emergency response service", isnot_4: "A human being",
+    closing_title: "Whenever you're ready, it's here.",
+    about_h1:"About", about_p1:"Here exists because sometimes you just need somewhere calm to say a thing out loud before you know what you think about it. Not everything difficult needs a diagnosis or a five-step plan — sometimes it just needs space.",
+    about_h2:"What it does", about_p2:"It listens, reflects back what you've said so you know you've been heard, and helps you think through practical next steps if and when you want them.",
+    about_h3:"What it doesn't do", about_p3:"It isn't a person, a therapist, or an emergency service. It doesn't diagnose, prescribe, or claim to feel anything itself. It's an AI assistant designed to be honest about exactly what it is.",
+    privacy_h1:"Privacy", privacy_intro:"Plain language, no legal maze. This page explains exactly what happens with your conversation today, and what's planned for the future.",
+    tag_current:"Current prototype", privacy_current_1:"Messages exist only in this browser session. Nothing is sent to a server in this demo — the AI responses you see are generated locally by a mock engine.",
+    privacy_current_2:"Only your language preference is saved between visits, using your browser's local storage. Conversation content is never saved that way.",
+    privacy_current_3:"Use \"Clear conversation\" at any time to remove everything from the current session immediately.",
+    tag_future:"Future production system", privacy_future_1:"A production version would send messages to a secure backend so a real AI model can respond. That backend would be designed to minimize storage of conversation content, apply a safety-review layer before responses are shown, and give you clear control to export or delete your data.",
+    privacy_future_2:"We won't claim \"100% confidential\" unless the architecture genuinely guarantees it. Any production privacy policy will be reviewed by qualified counsel before public launch.",
+    safety_h1:"Safety", safety_p1:"This is an AI conversation tool. It is not equipped to respond to emergencies, and it is not a substitute for professional care.",
+    safety_note:"If you or someone else is in immediate danger, please contact your local emergency services right away, or reach out to a trusted person near you.",
+    safety_h2:"If things feel heavier than usual", safety_p2:"Reach out to someone you trust — a friend, family member, or a qualified professional. Many regions have free, confidential crisis helplines you can search for locally; this product will point you toward seeking that kind of real-world support rather than trying to replace it.",
+    safety_h3:"How the AI is designed to respond", safety_p3:"The system is built to recognize when a conversation may involve serious distress and to respond calmly — without shame, without pretending to be a crisis service, and without ever implying that a chat here is enough on its own.",
+    welcome_title:"Take your time.", welcome_sub:"What's on your mind?",
+    chip_sad:"I'm feeling sad", chip_wrong:"Something went wrong", chip_listen:"I need someone to listen",
+    chip_stress:"I'm stressed", chip_talk:"I just want to talk", chip_other:"Something else",
+    input_placeholder:"What's on your mind?", input_hint:"Enter to send · Shift+Enter for a new line",
+    clear_chat_aria:"Clear conversation", clear_title:"Clear this conversation?", clear_body:"This removes every message in the current session. It can't be undone.",
+    clear_cancel:"Cancel", clear_confirm:"Clear conversation",
+    private_modal_title:"What \"private session\" means here", private_modal_body:"In this prototype, your conversation lives only in this browser tab and is never sent anywhere. It disappears when you clear it or close the tab. A production version would explain its real data handling here.",
+    private_modal_link:"Read full privacy page", close:"Close",
+    footer_about:"About", footer_privacy:"Privacy", footer_safety:"Safety", footer_note:"Here is an AI assistant, not a person or medical service.",
+    error_send:"Something went wrong while sending that. Please try again.", retry:"Retry",
+    qa_listen:"Just listen", qa_think:"Help me think", qa_solutions:"Suggest solutions", qa_breakdown:"Break this down", qa_steps:"Give me practical steps"
+  },
+  ur: {
+    nav_how: "یہ کیسے کام کرتا ہے", nav_privacy: "رازداری", nav_cta: "بات چیت شروع کریں",
+    hero_headline: "کسی کے ساتھ سوچ بانٹنے کی جگہ۔",
+    hero_sub: "ایک پرسکون AI جگہ جہاں آپ بلا جھجک بات کر سکتے ہیں۔ یہ ایک AI ہے — نہ کہ کوئی انسان یا معالج۔",
+    hero_cta: "بات چیت شروع کریں",
+    how_eyebrow: "یہ کیسے کام کرتا ہے", how_title: "تین آسان قدم۔",
+    how_1: "جو دل میں ہے کہہ دیں۔", how_2: "یہ توجہ سے سنتا اور جواب دیتا ہے۔", how_3: "بات چیت کی سمت آپ طے کرتے ہیں۔",
+    trust_eyebrow: "رازداری", trust_title: "آپ کی بات چیت آپ کے اختیار میں رہنی چاہیے۔",
+    trust_body: "یہ پروٹوٹائپ غیر ضروری معلومات محفوظ نہ کرنے کے اصول پر بنایا گیا ہے۔ بات چیت صرف اسی سیشن میں رہتی ہے اور کسی بھی وقت مٹائی جا سکتی ہے۔",
+    trust_link: "مکمل پرائیویسی پیج پڑھیں",
+    private_pill_label: "ہر بات چیت میں", private_pill: "نجی سیشن",
+    isare_eyebrow: "توقعات واضح کریں", isare_title: "یہ کیا ہے — اور کیا نہیں۔",
+    is_title: "یہ ہے", is_1: "بلند آواز میں سوچنے کی جگہ", is_2: "ایک AI ساتھی", is_3: "معاون اور غیر فیصلہ کن", is_4: "روزمرہ مشکلات کے لیے مفید",
+    isnot_title: "یہ نہیں ہے", isnot_1: "معالجہ یا طبی دیکھ بھال", isnot_2: "تشخیصی آلہ", isnot_3: "ہنگامی امدادی سروس", isnot_4: "ایک انسان",
+    closing_title: "جب بھی آپ تیار ہوں، یہ یہاں موجود ہے۔",
+    about_h1:"تعارف", about_p1:"یہ اس لیے بنایا گیا ہے کہ کبھی کبھار آپ کو صرف ایک پرسکون جگہ چاہیے ہوتی ہے جہاں آپ کچھ کہہ سکیں۔",
+    about_h2:"یہ کیا کرتا ہے", about_p2:"یہ سنتا ہے، جو آپ نے کہا اسے واپس بیان کرتا ہے، اور اگر آپ چاہیں تو عملی اگلے قدموں پر سوچنے میں مدد دیتا ہے۔",
+    about_h3:"یہ کیا نہیں کرتا", about_p3:"یہ کوئی انسان، معالج یا ہنگامی سروس نہیں ہے۔ یہ تشخیص یا دوا تجویز نہیں کرتا۔",
+    privacy_h1:"رازداری", privacy_intro:"سادہ زبان میں، بغیر کسی قانونی پیچیدگی کے۔",
+    tag_current:"موجودہ پروٹوٹائپ", privacy_current_1:"پیغامات صرف اسی براؤزر سیشن میں موجود رہتے ہیں۔ اس ڈیمو میں کچھ بھی سرور کو نہیں بھیجا جاتا۔",
+    privacy_current_2:"صرف آپ کی زبان کی ترجیح براؤزر میں محفوظ ہوتی ہے۔ بات چیت کبھی اس طرح محفوظ نہیں ہوتی۔",
+    privacy_current_3:"کسی بھی وقت \"بات چیت صاف کریں\" استعمال کریں۔",
+    tag_future:"مستقبل کا پروڈکشن نظام", privacy_future_1:"ایک پروڈکشن ورژن پیغامات کو ایک محفوظ بیک اینڈ کو بھیجے گا۔",
+    privacy_future_2:"ہم \"100% خفیہ\" کا دعویٰ اس وقت تک نہیں کریں گے جب تک نظام واقعی اس کی ضمانت نہ دے۔",
+    safety_h1:"حفاظت", safety_p1:"یہ ایک AI بات چیت کا آلہ ہے۔ یہ ہنگامی حالات کے لیے موزوں نہیں۔",
+    safety_note:"اگر آپ یا کوئی اور فوری خطرے میں ہے تو براہ کرم فوراً مقامی ہنگامی خدمات سے رابطہ کریں، یا اپنے قریبی قابلِ اعتماد شخص سے بات کریں۔",
+    safety_h2:"اگر معاملات معمول سے زیادہ بھاری محسوس ہوں", safety_p2:"کسی قابلِ اعتماد شخص یا ماہر سے رابطہ کریں۔",
+    safety_h3:"AI کیسے جواب دینے کے لیے بنایا گیا ہے", safety_p3:"یہ نظام سنجیدہ پریشانی کو پہچاننے اور پرسکون انداز میں جواب دینے کے لیے بنایا گیا ہے۔",
+    welcome_title:"اپنا وقت لیں۔", welcome_sub:"دل میں کیا ہے؟",
+    chip_sad:"مجھے اداسی محسوس ہو رہی ہے", chip_wrong:"کچھ غلط ہو گیا", chip_listen:"مجھے کسی کے سننے کی ضرورت ہے",
+    chip_stress:"میں پریشان ہوں", chip_talk:"میں بس بات کرنا چاہتا ہوں", chip_other:"کچھ اور",
+    input_placeholder:"دل میں کیا ہے؟", input_hint:"بھیجنے کے لیے Enter دبائیں",
+    clear_chat_aria:"بات چیت صاف کریں", clear_title:"یہ بات چیت صاف کریں؟", clear_body:"اس سے موجودہ سیشن کے تمام پیغامات ختم ہو جائیں گے۔",
+    clear_cancel:"منسوخ کریں", clear_confirm:"بات چیت صاف کریں",
+    private_modal_title:"\"نجی سیشن\" کا مطلب", private_modal_body:"اس پروٹوٹائپ میں، آپ کی بات چیت صرف اسی براؤزر ٹیب میں رہتی ہے۔",
+    private_modal_link:"مکمل پرائیویسی پیج پڑھیں", close:"بند کریں",
+    footer_about:"تعارف", footer_privacy:"رازداری", footer_safety:"حفاظت", footer_note:"یہ ایک AI اسسٹنٹ ہے، کوئی انسان یا طبی سروس نہیں۔",
+    error_send:"بھیجنے میں مسئلہ ہوا۔ دوبارہ کوشش کریں۔", retry:"دوبارہ کوشش کریں",
+    qa_listen:"بس سنیں", qa_think:"سوچنے میں مدد کریں", qa_solutions:"تجاویز دیں", qa_breakdown:"تفصیل سے سمجھائیں", qa_steps:"عملی اقدامات بتائیں"
+  },
+  "ur-roman": {
+    nav_how: "Yeh kaise kaam karta hai", nav_privacy: "Privacy", nav_cta: "Baat cheet shuru karein",
+    hero_headline: "Kisi ke saath soch share karne ki jagah.",
+    hero_sub: "Ek pursukoon AI jagah jahan aap bila jhijhak baat kar sakte hain. Yeh ek AI hai — insaan ya therapist nahi.",
+    hero_cta: "Baat cheet shuru karein",
+    how_eyebrow: "Yeh kaise kaam karta hai", how_title: "Teen asaan steps.",
+    how_1: "Jo dil mein hai keh dein.", how_2: "Yeh dhyan se sunta aur sochta hua jawab deta hai.", how_3: "Baat cheet ka rukh aap tay karte hain.",
+    trust_eyebrow: "Privacy", trust_title: "Aapki baat cheet aapke control mein rehni chahiye.",
+    trust_body: "Yeh prototype ghair zaroori data save na karne ke usool par bana hai. Conversation sirf isi session mein rehti hai aur kabhi bhi clear ki ja sakti hai.",
+    trust_link: "Poora privacy page parhein",
+    private_pill_label: "Har conversation mein", private_pill: "Private session",
+    isare_eyebrow: "Expectations set karein", isare_title: "Yeh kya hai — aur kya nahi.",
+    is_title: "Yeh hai", is_1: "Loud soch bantne ki jagah", is_2: "Ek AI conversation partner", is_3: "Supportive aur non-judgmental", is_4: "Rozmarra mushkilat ke liye useful",
+    isnot_title: "Yeh nahi hai", isnot_1: "Therapy ya medical care", isnot_2: "Diagnosis tool", isnot_3: "Emergency response service", isnot_4: "Ek insaan",
+    closing_title: "Jab bhi aap ready hon, yeh yahan hai.",
+    about_h1:"About", about_p1:"Here isliye bana hai kyunke kabhi kabhi aapko bas ek pursukoon jagah chahiye hoti hai kuch keh dene ke liye.",
+    about_h2:"Yeh kya karta hai", about_p2:"Yeh sunta hai, jo aapne kaha usay reflect karta hai, aur agar aap chahein to practical next steps par sochne mein madad karta hai.",
+    about_h3:"Yeh kya nahi karta", about_p3:"Yeh koi insaan, therapist ya emergency service nahi hai. Yeh diagnose ya dawa tajweez nahi karta.",
+    privacy_h1:"Privacy", privacy_intro:"Saadi zaban mein, bina kisi legal pechidgi ke.",
+    tag_current:"Current prototype", privacy_current_1:"Messages sirf isi browser session mein exist karte hain. Is demo mein kuch bhi server ko nahi bheja jata.",
+    privacy_current_2:"Sirf aapki language preference browser mein save hoti hai. Conversation content kabhi is tarah save nahi hoti.",
+    privacy_current_3:"Kisi bhi waqt \"Clear conversation\" use karein.",
+    tag_future:"Future production system", privacy_future_1:"Ek production version messages ko secure backend par bhejega.",
+    privacy_future_2:"Hum \"100% confidential\" ka daawa tab tak nahi karenge jab tak architecture waqai iski guarantee na de.",
+    safety_h1:"Safety", safety_p1:"Yeh ek AI conversation tool hai. Yeh emergencies ke liye nahi bana.",
+    safety_note:"Agar aap ya koi aur foran khatre mein hai, to foran apni local emergency services se rabta karein, ya kisi qareebi qabil-e-aitmaad shaks se baat karein.",
+    safety_h2:"Agar maamlat mamool se zyada bhaari lagein", safety_p2:"Kisi qabil-e-aitmaad shaks ya professional se rabta karein.",
+    safety_h3:"AI kaise jawab dene ke liye design hua hai", safety_p3:"Yeh system sanjeeda pareshani ko pehchanne aur pursukoon andaz mein jawab dene ke liye bana hai.",
+    welcome_title:"Apna waqt lein.", welcome_sub:"Dil mein kya hai?",
+    chip_sad:"Mujhe udaasi mehsoos ho rahi hai", chip_wrong:"Kuch ghalat ho gaya", chip_listen:"Mujhe kisi ke sunne ki zaroorat hai",
+    chip_stress:"Mujhe stress ho raha hai", chip_talk:"Main bas baat karna chahta hoon", chip_other:"Kuch aur",
+    input_placeholder:"Dil mein kya hai?", input_hint:"Bhejne ke liye Enter dabayein · Shift+Enter nayi line ke liye",
+    clear_chat_aria:"Conversation clear karein", clear_title:"Yeh conversation clear karein?", clear_body:"Isse current session ke tamam messages hat jayenge.",
+    clear_cancel:"Cancel", clear_confirm:"Conversation clear karein",
+    private_modal_title:"\"Private session\" ka matlab", private_modal_body:"Is prototype mein, aapki conversation sirf isi browser tab mein rehti hai.",
+    private_modal_link:"Poora privacy page parhein", close:"Band karein",
+    footer_about:"About", footer_privacy:"Privacy", footer_safety:"Safety", footer_note:"Here ek AI assistant hai, insaan ya medical service nahi.",
+    error_send:"Bhejne mein masla hua. Dobara koshish karein.", retry:"Dobara koshish karein",
+    qa_listen:"Bas sunein", qa_think:"Sochne mein madad karein", qa_solutions:"Tajweezein dein", qa_breakdown:"Tafseel se samjhayein", qa_steps:"Amali qadam batayein"
+  }
+};
+
+let currentLang = localStorage.getItem('here_lang') || 'en';
+
+function applyI18n(){
+  const dict = I18N[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.setAttribute('placeholder', dict[key]);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria');
+    if (dict[key]) el.setAttribute('aria-label', dict[key]);
+  });
+  document.documentElement.lang = currentLang === 'ur' ? 'ur' : 'en';
+  document.documentElement.dir = currentLang === 'ur' ? 'rtl' : 'ltr';
+  renderSuggestionChips();
+}
+document.getElementById('langSelect').value = currentLang;
+document.getElementById('langSelect').addEventListener('change', (e) => {
+  currentLang = e.target.value;
+  localStorage.setItem('here_lang', currentLang); // UI preference only — never conversation data
+  applyI18n();
+});
+
+/* ============================================================
+   2. ROUTER (hash-based SPA views)
+   ============================================================ */
+const ROUTES = ['home','chat','about','privacy','safety'];
+function currentRoute(){
+  const h = (location.hash || '#home').replace('#','').split('-')[0];
+  return ROUTES.includes(h) ? h : 'home';
+}
+function showRoute(route){
+  ROUTES.forEach(r => {
+    const el = document.getElementById('view-' + r);
+    if (!el) return;
+    el.classList.toggle('active', r === route);
+  });
+  document.getElementById('siteHeader').style.display = route === 'chat' ? 'none' : '';
+  document.getElementById('siteFooter').style.display = route === 'chat' ? 'none' : '';
+  document.body.style.overflow = route === 'chat' ? 'hidden' : '';
+  window.scrollTo(0,0);
+  const heading = document.querySelector('#view-' + route + ' h1, #view-' + route + ' h2');
+  if (heading) { heading.setAttribute('tabindex','-1'); heading.focus({preventScroll:true}); }
+  if (route === 'chat') { setTimeout(() => document.getElementById('chatInput').focus(), 250); }
+}
+window.addEventListener('hashchange', () => showRoute(currentRoute()));
+document.querySelectorAll('[data-route]').forEach(a => a.addEventListener('click', () => setTimeout(()=>showRoute(currentRoute()),0)));
+
+/* ============================================================
+   3. HEADER SCROLL STATE
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 20);
+}, { passive:true });
+
+/* ============================================================
+   4. CHAT STATE
+   ============================================================ */
+let messages = []; // { role: 'ai'|'user', text }  — session-only, never persisted
+const chatInner = document.getElementById('chatInner');
+const chatScroll = document.getElementById('chatScroll');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+let welcomeBlock = document.getElementById('welcomeBlock');
+
+function renderSuggestionChips(){
+  const dict = I18N[currentLang];
+  const chips = [
+    ['chip_sad', "I'm feeling sad"], ['chip_wrong',"Something went wrong"], ['chip_listen',"I need someone to listen"],
+    ['chip_stress',"I'm stressed"], ['chip_talk',"I just want to talk"], ['chip_other',"Something else"]
+  ];
+  const wrap = document.getElementById('suggestionChips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  chips.forEach(([key, fallback]) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = dict[key] || fallback;
+    b.addEventListener('click', () => submitMessage(b.textContent));
+    wrap.appendChild(b);
+  });
+}
+
+function scrollToBottom(){ chatScroll.scrollTop = chatScroll.scrollHeight; }
+
+function addMessageToDOM(role, text){
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text; // textContent only — never innerHTML with user content
+  row.appendChild(bubble);
+  chatInner.appendChild(row);
+  scrollToBottom();
+  return row;
+}
+
+function addQuickActions(afterRow){
+  const dict = I18N[currentLang];
+  const actions = [['qa_listen',"Just listen"],['qa_think',"Help me think"],['qa_solutions',"Suggest solutions"],['qa_breakdown',"Break this down"],['qa_steps',"Give me practical steps"]];
+  const subset = actions.sort(() => .5 - Math.random()).slice(0,3);
+  const wrap = document.createElement('div');
+  wrap.className = 'quick-actions';
+  subset.forEach(([key, fallback]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = dict[key] || fallback;
+    b.addEventListener('click', () => submitMessage(b.textContent));
+    wrap.appendChild(b);
+  });
+  afterRow.insertAdjacentElement('afterend', wrap);
+}
+
+let typingRowEl = null;
+function showTyping(){
+  typingRowEl = document.createElement('div');
+  typingRowEl.className = 'msg-row ai';
+  typingRowEl.innerHTML = '<div class="typing-row"><span class="typing-label">&middot;</span><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+  chatInner.appendChild(typingRowEl);
+  scrollToBottom();
+}
+function hideTyping(){ if (typingRowEl){ typingRowEl.remove(); typingRowEl = null; } }
+
+function showErrorRow(retryFn){
+  const dict = I18N[currentLang];
+  const row = document.createElement('div');
+  row.className = 'error-row';
+  const span = document.createElement('span');
+  span.textContent = dict.error_send;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = dict.retry;
+  btn.addEventListener('click', () => { row.remove(); retryFn(); });
+  row.appendChild(span);
+  row.appendChild(btn);
+  chatInner.appendChild(row);
+  scrollToBottom();
+}
+
+/* ============================================================
+   5. SAFETY LAYER (DEMO ONLY)
+   ------------------------------------------------------------
+   IMPORTANT: This is a lightweight, illustrative demo of the
+   safety architecture only. Real safety classification MUST run
+   server-side, using a properly designed and tested model/system —
+   not a keyword list shipped to the browser. This client-side demo
+   exists solely to show where the safety layer plugs into the UI.
+   ============================================================ */
+function detectSafetySignal(message){
+  const m = message.toLowerCase();
+  // DEMO keyword sets — production classifier belongs server-side.
+  const crisisSignals = ['kill myself','want to die','end my life','suicide','not want to live'];
+  const elevatedSignals = ["can't cope", 'cant cope', 'breaking down', 'overwhelmed', 'hopeless', 'cant go on', "can't go on"];
+  if (crisisSignals.some(s => m.includes(s))) return 'crisis';
+  if (elevatedSignals.some(s => m.includes(s))) return 'elevated';
+  return 'normal';
+}
+function getSafetyLevel(message){ return detectSafetySignal(message); }
+
+function handleSafetyResponse(level){
+  if (level === 'normal') return false; // let normal conversation flow continue
+  const row = document.createElement('div');
+  row.className = 'msg-row ai';
+  const isCrisis = level === 'crisis';
+  const banner = document.createElement('div');
+  banner.className = 'safety-banner';
+  banner.setAttribute('role','note');
+  const strong = document.createElement('strong');
+  strong.textContent = isCrisis ? "This sounds serious — please reach out for real-world support" : "It sounds like this is weighing on you heavily";
+  const span = document.createElement('span');
+  span.textContent = isCrisis
+    ? "If you're in immediate danger, please contact your local emergency services right now, or reach out to someone nearby you trust."
+    : "You don't have to carry this alone. Talking to someone you trust, or a qualified professional, can help more than a chat with an AI can.";
+  const ul = document.createElement('ul');
+  ["Contact a trusted person near you","Reach out to a local crisis line or emergency service","Keep talking here too, if it helps — I'm not going anywhere in this session"].forEach(t=>{
+    const li = document.createElement('li'); li.textContent = t; ul.appendChild(li);
+  });
+  banner.appendChild(strong); banner.appendChild(span); banner.appendChild(ul);
+  row.appendChild(banner);
+  chatInner.appendChild(row);
+  scrollToBottom();
+  return true;
+}
+
+/* ============================================================
+   6. MOCK AI ENGINE
+   ============================================================ */
+const MOCK_RESPONSES = {
+  sadness: [
+    "That sounds like it was a rough day. You don't have to explain everything at once. If you want, tell me what happened.",
+    "That sounds heavy. Take your time — I'm listening.",
+    "It seems like that really got to you. What's been the hardest part?"
+  ],
+  stress: [
+    "That sounds like a lot to carry right now. Do you want to talk through it, or would it help to think about what to do next?",
+    "It makes sense that would feel overwhelming. What's weighing on you most?",
+    "That sounds frustrating. Want to just get it out, or think through next steps together?"
+  ],
+  frustration: [
+    "That sounds genuinely frustrating. What happened?",
+    "I can see why that would get to you. Tell me more, if you want to.",
+    "That's a fair thing to be annoyed about. What's going on?"
+  ],
+  venting: [
+    "I'm here — go ahead.",
+    "Take your time, I'm listening.",
+    "Okay, tell me more."
+  ],
+  general: [
+    "I'm listening. What's on your mind?",
+    "Tell me a bit more about that.",
+    "If I'm understanding you correctly, this has been on your mind for a while — is that right?"
+  ]
+};
+const MOCK_RESPONSES_ROMAN_UR = {
+  sadness: ["Lagta hai din mushkil raha. Jaldi nahi hai — jo dil chahe bata dein.", "Yeh sunke lagta hai bhari waqt tha. Main sun raha hoon."],
+  stress: ["Yeh sunke lagta hai bohat kuch ek saath hai. Baat karni hai ya agla qadam sochna hai?", "Samajh sakta hoon yeh overwhelming ho sakta hai."],
+  general: ["Main sun raha hoon. Dil mein kya hai?", "Thoda aur bata dein."]
+};
+
+function classifyMessage(text){
+  const m = text.toLowerCase();
+  if (/kharab|udaas|sad|down\b/.test(m)) return 'sadness';
+  if (/stress|overwhelm|anxious|tension/.test(m)) return 'stress';
+  if (/angry|frustrat|annoyed|ghussa/.test(m)) return 'frustration';
+  if (/vent|just.*talk|bas baat/.test(m)) return 'venting';
+  return 'general';
+}
+function isRomanUrduText(text){
+  return /\b(mera|mujhe|hai|raha|karna|chahta|bohat|kharab)\b/i.test(text);
+}
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/**
+ * sendMessageToAI
+ * Abstraction point for the AI provider.
+ *
+ * AI_MODE === "mock": resolves locally with a varied canned response
+ *   (category-based, no network call — safe for GitHub Pages).
+ *
+ * AI_MODE === "api" (future): should perform something like —
+ *   const res = await fetch('/api/chat', {
+ *     method: 'POST',
+ *     headers: { 'Content-Type': 'application/json' },
+ *     body: JSON.stringify({ messages })
+ *   });
+ *   if (!res.ok) throw new Error('AI request failed');
+ *   const data = await res.json();
+ *   return data.reply;
+ *
+ * The API key for the underlying AI provider must live only on that
+ * secure backend/serverless function — never in this file.
+ */
+async function sendMessageToAI(messagesList){
+  const lastUserMsg = [...messagesList].reverse().find(m => m.role === 'user');
+  const text = lastUserMsg ? lastUserMsg.text : '';
+
+  if (AI_MODE === 'mock'){
+    await new Promise(r => setTimeout(r, 900 + Math.random()*700)); // realistic typing delay
+    const category = classifyMessage(text);
+    if (isRomanUrduText(text) && currentLang === 'ur-roman'){
+      const set = MOCK_RESPONSES_ROMAN_UR[category] || MOCK_RESPONSES_ROMAN_UR.general;
+      return pickRandom(set);
+    }
+    const set = MOCK_RESPONSES[category] || MOCK_RESPONSES.general;
+    return pickRandom(set);
+  }
+
+  if (AI_MODE === 'api'){
+    // Placeholder for future secure backend integration.
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: messagesList })
+    });
+    if (!res.ok) throw new Error('AI request failed');
+    const data = await res.json();
+    return data.reply;
+  }
+
+  throw new Error('Unknown AI_MODE');
+}
+
+/* ============================================================
+   7. SEND FLOW
+   ============================================================ */
+let sending = false;
+
+async function submitMessage(text){
+  text = text.trim();
+  if (!text || sending) return;
+  if (welcomeBlock) { welcomeBlock.remove(); welcomeBlock = null; }
+
+  messages.push({ role:'user', text });
+  addMessageToDOM('user', text);
+  chatInput.value = '';
+  updateSendState();
+  autoGrow();
+
+  const safetyLevel = getSafetyLevel(text);
+
+  sending = true;
+  showTyping();
+
+  try{
+    if (!navigator.onLine) throw new Error('offline');
+    const reply = await sendMessageToAI(messages);
+    hideTyping();
+
+    const handled = handleSafetyResponse(safetyLevel);
+    const aiRow = addMessageToDOM('ai', reply);
+    messages.push({ role:'ai', text: reply });
+    if (!handled && Math.random() < 0.5) addQuickActions(aiRow);
+  } catch(err){
+    hideTyping();
+    showErrorRow(() => submitMessage(text));
+  } finally {
+    sending = false;
+  }
+}
+
+function updateSendState(){
+  const has = chatInput.value.trim().length > 0;
+  sendBtn.disabled = !has || sending;
+  sendBtn.classList.toggle('ready', has && !sending);
+  document.getElementById('charCount').textContent = chatInput.value.length + ' / 2000';
+}
+function autoGrow(){
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
+}
+
+chatInput.addEventListener('input', () => { updateSendState(); autoGrow(); });
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    submitMessage(chatInput.value);
+  }
+});
+sendBtn.addEventListener('click', () => submitMessage(chatInput.value));
+
+/* ============================================================
+   8. CLEAR CHAT MODAL
+   ============================================================ */
+const clearModal = document.getElementById('clearModal');
+document.getElementById('clearChatBtn').addEventListener('click', () => clearModal.classList.add('open'));
+document.getElementById('clearCancelBtn').addEventListener('click', () => clearModal.classList.remove('open'));
+document.getElementById('clearConfirmBtn').addEventListener('click', () => {
+  messages = [];
+  chatInner.innerHTML = '';
+  const dict = I18N[currentLang];
+  welcomeBlock = document.createElement('div');
+  welcomeBlock.className = 'welcome';
+  welcomeBlock.id = 'welcomeBlock';
+  const h2 = document.createElement('h2'); h2.textContent = dict.welcome_title;
+  const p = document.createElement('p'); p.textContent = dict.welcome_sub;
+  const chips = document.createElement('div'); chips.className = 'suggestions'; chips.id = 'suggestionChips';
+  welcomeBlock.appendChild(h2); welcomeBlock.appendChild(p); welcomeBlock.appendChild(chips);
+  chatInner.appendChild(welcomeBlock);
+  renderSuggestionChips();
+  clearModal.classList.remove('open');
+});
+clearModal.addEventListener('click', (e) => { if (e.target === clearModal) clearModal.classList.remove('open'); });
+
+/* ============================================================
+   9. PRIVATE SESSION INFO MODAL
+   ============================================================ */
+const privacyModal = document.getElementById('privacyModal');
+document.getElementById('privacyInfoBtn').addEventListener('click', () => privacyModal.classList.add('open'));
+document.getElementById('privacyModalClose').addEventListener('click', () => privacyModal.classList.remove('open'));
+document.getElementById('privacyModalLink').addEventListener('click', () => privacyModal.classList.remove('open'));
+privacyModal.addEventListener('click', (e) => { if (e.target === privacyModal) privacyModal.classList.remove('open'); });
+
+/* ============================================================
+   10. ESCAPE KEY CLOSES MODALS
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape'){
+    clearModal.classList.remove('open');
+    privacyModal.classList.remove('open');
+  }
+});
+
+/* ============================================================
+   11. INIT
+   ============================================================ */
+applyI18n();
+showRoute(currentRoute());
+updateSendState();
+</script>
+</body>
+</html>
